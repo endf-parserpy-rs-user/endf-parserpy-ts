@@ -81,4 +81,4 @@ export { checkFraming, FramingProblem } from "./tape/framing.js";
 export type { FramingOptions } from "./tape/framing.js";
 export { isSectionView } from "./tape/views.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";

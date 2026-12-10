@@ -129,6 +129,53 @@ You can also run the CLI from code:
 `import { runCli } from "endf-parserpy-ts/cli"`, then
 `runCli(["list-materials", "tape.endf"])` returns the exit status.
 
+## Performance
+
+Parsing the complete ENDF/B-VIII.1 neutron sublibrary (558 files,
+1,280 MiB), one file at a time on a single thread:
+
+| Parser | Called from | Time | Speed |
+|--------|-------------|-----:|------:|
+| endf-parserpy Python interpreter (`endf6-ext`) | Python | ~459 s | 2.8 MiB/s |
+| endf-parserpy C++ compiled parser (`endf6-ext`) | Python | 5.0 s | 255 MiB/s |
+| endf-parserpy-rs interpreter (`endf6-ext`) | Python | 42.1 s | 30.4 MiB/s |
+| endf-parserpy-rs compiled parser (`endf6`) | Python | 21.2 s | 60.4 MiB/s |
+| endf-parserpy-rs interpreter (`endf6-ext`) | Rust | 35.4 s | 36.1 MiB/s |
+| endf-parserpy-rs compiled parser (`endf6`) | Rust | 14.8 s | 86.4 MiB/s |
+| **endf-parserpy-ts interpreter (`endf6-ext`)** | **Node.js** | **48.4 s** | **26.5 MiB/s** |
+
+Times include building the parsed data: Python dicts for the parsers called
+from Python, JavaScript objects for endf-parserpy-ts, and Rust data
+structures for the pure-Rust runs. All parsers use the same options
+(tolerated number, zero and variable-specification mismatches, ignored SEND
+records, missing TPID and blank lines). The Python interpreter time is
+extrapolated from every third file (186 files, 139 s); all other parsers
+were timed on the full sublibrary. All parsers report zero errors.
+
+endf-parserpy-ts interprets the recipes like the interpreters of
+endf-parserpy and endf-parserpy-rs. It is about 9.5 times faster than the
+Python interpreter and reaches about 87% of the speed of the endf-parserpy-rs
+interpreter called from Python (73% of the pure-Rust interpreter). The
+compiled parsers, which translate the recipes into native code, are faster
+still; the C++ parser of endf-parserpy is the fastest option.
+
+Setup: AMD Ryzen AI 9 HX 370, Linux, Node.js 22.23.4, Python 3.14.10,
+endf-parserpy 0.19.0 (wheel from PyPI), endf-parserpy-rs 0.3.0,
+endf-parserpy-ts 0.1.2; best of two runs (the Python interpreter ran once).
+
+To reproduce:
+
+```sh
+npm run build
+node --max-old-space-size=8192 benchmarks/benchmark-parsers.mjs /path/to/neutrons-version.VIII.1
+
+# the other parsers: endf-parserpy from PyPI (its wheels include the C++
+# parser) and endf-parserpy-rs built as described in its README
+pip install endf-parserpy
+python benchmarks/benchmark_parsers.py /path/to/neutrons-version.VIII.1
+cargo run --release -p endf-compiled --bin bench_all -- /path/to/neutrons-version.VIII.1   # in endf-parserpy-rs
+```
+
 ## Differences from endf-parserpy
 
 The API follows endf-parserpy. Names are in camelCase:

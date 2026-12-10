@@ -1,0 +1,42 @@
+# Publish to npm when a version tag (v1.2.3) is pushed.
+#
+# Uses npm trusted publishing (OIDC): no npm token is stored in GitHub.
+# On npmjs.com, the package settings must name this repository and the
+# workflow file "publish.yml" as trusted publisher.
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for npm trusted publishing (and provenance)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # trusted publishing needs npm 11.5.1 or later
+      - name: Update npm
+        run: npm install -g npm@^11.5.1
+
+      - name: Check that the tag matches the package version
+        run: |
+          version="v$(node -p 'require("./package.json").version')"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the package version $version"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      # prepublishOnly builds the package and runs the unit tests
+      - run: npm publish

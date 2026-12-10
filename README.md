@@ -207,6 +207,20 @@ endf-parserpy (`pip install endf-parserpy==0.19.0`). For example:
 python scripts/oracle_digests.py /path/to/ENDF-B-VIII.1 test/library/fixtures/endf-b-viii.1.digests.json
 ```
 
+## Releasing
+
+Releases are published to npm by the GitHub Actions workflow
+`.github/workflows/publish.yml`, through npm trusted publishing (no npm token
+is stored in GitHub). To release a new version:
+
+```sh
+npm version 0.2.0 -m "Release %s"   # sets the version, commits and tags v0.2.0
+git push origin main v0.2.0
+```
+
+The workflow checks that the tag matches the version in `package.json`, runs
+the build and unit tests, and publishes the package with provenance.
+
 ## License
 
 MIT, like endf-parserpy; see [LICENSE](LICENSE).

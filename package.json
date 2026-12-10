@@ -27,7 +27,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "endf-cli": "./dist/cli/main.js"
+    "endf-cli": "dist/cli/main.js"
   },
   "files": [
     "dist/",
@@ -50,5 +50,13 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/endf-parserpy-rs-user/endf-parserpy-ts.git"
+  },
+  "homepage": "https://github.com/endf-parserpy-rs-user/endf-parserpy-ts#readme",
+  "bugs": {
+    "url": "https://github.com/endf-parserpy-rs-user/endf-parserpy-ts/issues"
   }
 }

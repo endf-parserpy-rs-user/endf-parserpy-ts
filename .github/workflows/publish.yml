@@ -1,9 +1,13 @@
-# Publish to npm when a version tag (v1.2.3) is pushed.
+# Stage a release on npm when a version tag (v1.2.3) is pushed.
 #
 # Uses npm trusted publishing (OIDC): no npm token is stored in GitHub.
 # On npmjs.com, the package settings must name this repository and the
-# workflow file "publish.yml" as trusted publisher.
-name: Publish to npm
+# workflow file "publish.yml" as trusted publisher, with "npm stage publish"
+# among its allowed actions.
+#
+# The version is staged, not published: it becomes installable only after a
+# maintainer approves it on npmjs.com (with two-factor authentication).
+name: Stage npm release
 
 on:
   push:
@@ -24,9 +28,9 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      # trusted publishing needs npm 11.5.1 or later
+      # npm stage publish needs npm 11.15.0 or later
       - name: Update npm
-        run: npm install -g npm@^11.5.1
+        run: npm install -g npm@^11.15.0
 
       - name: Check that the tag matches the package version
         run: |
@@ -38,5 +42,12 @@ jobs:
 
       - run: npm ci
 
-      # prepublishOnly builds the package and runs the unit tests
-      - run: npm publish
+      # built and tested here, in case npm stage publish does not run prepublishOnly
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Stage the release on npm
+        run: npm stage publish --provenance

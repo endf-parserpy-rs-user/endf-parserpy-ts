@@ -1,6 +1,6 @@
 {
   "name": "endf-parserpy-ts",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "TypeScript port of endf-parserpy: read, write, verify and manipulate ENDF-6 formatted nuclear data files using recipe-driven parsing",
   "keywords": [
     "ENDF",

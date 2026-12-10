@@ -1,0 +1,54 @@
+{
+  "name": "endf-parserpy-ts",
+  "version": "0.19.0",
+  "description": "TypeScript port of endf-parserpy: read, write, verify and manipulate ENDF-6 formatted nuclear data files using recipe-driven parsing",
+  "keywords": [
+    "ENDF",
+    "ENDF-6",
+    "nuclear data",
+    "parser",
+    "GENDF",
+    "PENDF",
+    "ERRORR"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/main.d.ts",
+      "import": "./dist/cli/main.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "endf-cli": "./dist/cli/main.js"
+  },
+  "files": [
+    "dist/",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "clean": "node -e \"for (const d of ['dist', 'build-test']) require('fs').rmSync(d, { recursive: true, force: true })\"",
+    "test": "npm run build:test && node scripts/run-tests.mjs build-test/test/unit",
+    "test:endf-library": "npm run build:test && node scripts/run-tests.mjs build-test/test/library --test-timeout=0 --test-reporter=spec",
+    "generate:recipes": "node scripts/generate-recipes.mjs",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
